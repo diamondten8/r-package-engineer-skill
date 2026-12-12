@@ -98,6 +98,19 @@ locale 和 summary.json。ERROR/WARNING/NOTE 都退出 1；中断或缺失关键
 `--locale English_United States.utf8` 指定可用 locale，仅影响子进程。
 `--r` 和 `--rscript` 支持路径含空格的可执行文件。
 
+准备投稿时先读[发布清单](r-package-engineer/references/cran-readiness.md)。
+用当前 R release 或 R-patched 构建一次，在独立目录运行普通 `R CMD check` 做诊断。
+用当前 R-devel 对同一个文件运行 `R CMD check --as-cran`。下面的命令读取
+前一次记录的 SHA-256，复制后核对，再调用 R。把路径和 HASH 换成实际值。
+
+```sh
+python r-package-engineer/scripts/check_package.py --tarball /path/pkg_1.0.tar.gz --sha256 HASH --r /path/R-devel/bin/R --output /path/checks
+```
+
+若确实无法用当前 R-devel，应使用当前 release 或 patched 严格复查并在提交时解释。
+[Win-builder](https://win-builder.r-project.org/) 可补充 Windows 证据，上传后会向
+维护者发邮件。脚本不上传。提交前逐项复核[官方清单](https://cran.r-project.org/web/packages/submission_checklist.html)。
+
 ## 目录与职责
 
 ```text

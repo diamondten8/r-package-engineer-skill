@@ -26,7 +26,7 @@ For a narrow fix, complete affected gates without restarting idea or architectur
 | Architecture, implementation, API or dependency changes | [Coding practices](references/coding-practices.md) |
 | Tests, roxygen2, examples, data or vignettes | [Tests and documentation](references/testing-documentation.md) |
 | Check failure diagnosis | [Check errors](references/check-errors.md) |
-| Release or submission preparation | [CRAN readiness](references/cran-readiness.md); verify current linked CRAN policy |
+| Release, Win-builder or submission preparation | [CRAN readiness](references/cran-readiness.md) for version selection, exact artifacts, live policy and submission checklist |
 
 ## Non-negotiable package practices
 
@@ -57,6 +57,7 @@ Run `--help` for arguments. These helpers never install dependencies or submit t
 python scripts/scaffold.py --help
 Rscript --vanilla scripts/validate_package.R /absolute/package/path
 python scripts/check_package.py /absolute/package/path --output /absolute/check-artifacts
+python scripts/check_package.py --tarball /path/pkg_1.0.tar.gz --sha256 HASH --r /path/to/R-devel/bin/R --output /absolute/check-artifacts
 python scripts/validate_skill.py /absolute/path/to/r-package-engineer
 ```
 
@@ -75,7 +76,9 @@ NOTEs separately; do not patch around them by disabling checks. Missing tools or
 dependencies mean blocked/unverified, never passed. A lightweight CI check with
 skipped manual checks is development evidence only.
 
-After any source, documentation, test or metadata change, rebuild and recheck before
+Build with current R release or R-patched. Prefer current R-devel for checking
+that same archive. Record the actual versions and explain any fallback.
+After any change to package inputs, rebuild and recheck before
 claiming the final artifact passed. Report changes, API/dependency effects, commands,
 R/platform, results and log paths, tarball SHA-256, remaining readiness blockers,
 and the next relevant action. Technical success alone does not certify CRAN acceptance.

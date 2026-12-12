@@ -1,6 +1,7 @@
 """Regression tests for file safety and acceptance decisions, not document wording."""
 
 import contextlib
+import hashlib
 import io
 from pathlib import Path
 import sys
@@ -61,6 +62,39 @@ class ScaffoldTests(unittest.TestCase):
 
 
 class CheckTests(unittest.TestCase):
+    def test_existing_tarball_identity_and_no_rebuild(self):
+        for scenario in ("match", "mismatch", "mutated"):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                archive = root / "tinytools_1.0.tar.gz"
+                archive.write_bytes(b"fixture")
+                digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+                expected = "0"*64 if scenario == "mismatch" else digest.upper()
+                def logged(command, log, cwd, env):
+                    self.assertEqual(command[1:4], ["CMD", "check", "--as-cran"])
+                    copy = Path(command[-1])
+                    self.assertNotEqual(copy, archive)
+                    self.assertEqual(copy.read_bytes(), archive.read_bytes())
+                    if scenario == "mutated":
+                        copy.write_bytes(b"changed")
+                    check = cwd / "tinytools.Rcheck"
+                    check.mkdir()
+                    (check / "00check.log").write_text("* DONE\nStatus: OK\n")
+                    return 0
+                with patch.object(check_package, "r_executable", return_value="fixture-R"), \
+                     patch.object(check_package, "r_environment", return_value={}), \
+                     patch.object(check_package, "run_logged", side_effect=logged) as runner, \
+                     patch.object(check_package.subprocess, "run", return_value=subprocess.CompletedProcess(
+                         [], 0, stdout="R version fixture", stderr="")), contextlib.redirect_stdout(io.StringIO()):
+                    code = check_package.main(["--tarball", str(archive), "--sha256", expected,
+                                               "--output", str(root / "checks")])
+                self.assertEqual(code, 0 if scenario == "match" else 2)
+                self.assertEqual(runner.call_count, 0 if scenario == "mismatch" else 1)
+                self.assertEqual(archive.read_bytes(), b"fixture")
+                summary = json.loads(next(root.glob("checks/run-*/summary.json")).read_text())
+                self.assertEqual(summary["final_acceptance"], scenario == "match")
+                self.assertEqual(summary["sha256"], digest)
+
     def test_note_sections_with_optional_elapsed_time(self):
         self.assertEqual(check_package.parse_note_sections(
             "* checking CRAN incoming feasibility ... [16s] NOTE\n"
