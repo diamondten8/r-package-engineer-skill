@@ -48,6 +48,17 @@ For a narrow fix, complete affected gates without restarting idea or architectur
 - Tests must exercise behavior and boundary/error cases. Runnable examples and
   relevant vignettes must work without private files, credentials, or live services.
 
+## Review implementation and extraction before handoff
+
+- Trace each public option through validation, computation, rendering and tests.
+  Remove dead paths and duplicated logic. Keep the smallest implementation
+  that preserves documented behavior. Measure suspected bottlenecks before
+  adding caching or dependencies. Rerun affected tests after simplification.
+- For ggplot2 packages, exercise `ggplot2::ggplot_build()` as a user would.
+  Verify both rendering and convenient extraction of semantic values, keys
+  and coordinates after composition. Provide a documented example and
+  regression coverage following [the testing guide](references/testing-documentation.md).
+
 ## Executable helpers
 
 Resolve scripts relative to this skill directory; package paths are explicit.

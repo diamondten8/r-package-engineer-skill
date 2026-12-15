@@ -59,3 +59,23 @@ README is the quick entrypoint; Rd is the API contract; vignettes teach workflow
 NEWS records user-visible changes. Submission notes summarize evidence and remaining
 NOTEs. Keep these roles separate. A README example is not proof that installed
 examples/vignettes run in check.
+
+## Review ggplot2 extraction and simplicity
+
+For a ggplot2 extension, build a small known example and compare the results
+against independently calculated values. Check the original plot and the built
+object. A user should be able to recover group and observation keys, raw summary
+values and plotted positions without guessing layer numbers, parsing hover text
+or reverse engineering scales. Prefer meaningful layer names or a small public
+accessor accepting either object. Explain units, grouping, ordering, missing rows
+and which columns are transformed or scaled. Test an added annotation, a changed
+theme or discrete palette, reordered groups and a missing optional layer.
+Check supported ggplot2 versions when feasible. Rendering and actual widget
+interaction require separate checks.
+
+Before final checks, read the diff end to end. Remove unused arguments and
+helpers, repeated validation, redundant data copies and obsolete examples.
+Keep a single authoritative calculation path. Preserve intentional compatibility
+with tests and migration notes. Compare outputs before and after refactoring.
+For performance claims record representative inputs, elapsed time or memory,
+and any tradeoffs. Avoid abstractions whose only purpose is saving lines.
